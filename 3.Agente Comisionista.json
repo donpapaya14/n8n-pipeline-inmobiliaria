@@ -1,0 +1,373 @@
+{
+  "name": "3.Agente Comisionista",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e242ee10-1aac-4507-b2d1-027b08075ee7",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "deal",
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "includeAssociations": true,
+          "properties": [
+            "dealname",
+            "amount",
+            "comision_calculadora"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "0da79476-bba1-4452-a7f7-839c5ac3ecc2",
+      "name": "Get many deals",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "DdaaOsMWQV2JFaMs",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f6909a4c-00b3-46b5-ba08-bae03209967e",
+              "name": "comision_agente",
+              "value": "={{ ($json.properties.amount.value * 0.03).toFixed(2) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        -16
+      ],
+      "id": "acc7343b-d8b2-444c-bc8d-b70d41021098",
+      "name": "comisión agente"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "deal",
+        "operation": "update",
+        "dealId": {
+          "__rl": true,
+          "value": "={{ $('Get many deals').item.json.dealId }}",
+          "mode": "id"
+        },
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        0
+      ],
+      "id": "caac1b7d-e9ce-4f09-b07d-f1c3b38078f7",
+      "name": "Update a deal",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "DdaaOsMWQV2JFaMs",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Trigger que revisa cada 15 min si se ha cerrado alguna venta ",
+        "width": 160
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -176
+      ],
+      "id": "990d745e-1382-4f54-8331-829ebc4dcef1",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Recógemos los datos de la venta",
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        176,
+        -176
+      ],
+      "id": "55d4dbd2-65b0-431b-992b-78537269999a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "Calculamos la comision que corresponde (3%) del precio",
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -176
+      ],
+      "id": "95375fed-8bb0-42b2-8cba-50ed3895d582",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "Sellamos la venta , actualizando datos",
+        "width": 160
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        560,
+        -176
+      ],
+      "id": "f3e7f1dc-ac30-42d2-a1aa-b6b24e4fb22b",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "14ftlXhgYZZq_Xb4-MMnuMrBLXx3C32ovgfixlBUa4Ks",
+          "mode": "list",
+          "cachedResultName": "Registro comisiones Inmobiliaria",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ftlXhgYZZq_Xb4-MMnuMrBLXx3C32ovgfixlBUa4Ks/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Hoja 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ftlXhgYZZq_Xb4-MMnuMrBLXx3C32ovgfixlBUa4Ks/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Fecha de cierre": "={{ new Date().toLocaleDateString('es-ES') }}",
+            "Nombre de negocio": "={{ $json.properties.dealname.value }}",
+            "Importe venta": "={{ $('Get many deals').item.json.properties.amount.value }}",
+            "Comisión calculada": "={{ $('comisión agente').item.json.comision_agente }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha de cierre",
+              "displayName": "Fecha de cierre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre de negocio",
+              "displayName": "Nombre de negocio",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Importe venta",
+              "displayName": "Importe venta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Comisión calculada",
+              "displayName": "Comisión calculada",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID del agente",
+              "displayName": "ID del agente",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        0
+      ],
+      "id": "45d0fa62-c01c-4d4f-ac11-9f72f3977607",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FxwHXq24EiZI9o7p",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Registro de los ventas terminadas con los datos.",
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        -176
+      ],
+      "id": "634eb3ab-f285-47ea-98ec-317629655d68",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1431241404566339586",
+          "mode": "list",
+          "cachedResultName": "N8N",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1431241405363126389",
+          "mode": "list",
+          "cachedResultName": "general",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586/1431241405363126389"
+        },
+        "content": "=🎉 **¡NUEVA COMISIÓN GENERADA!** 🎉\n\nSe ha cerrado el negocio **{{ $('Get many deals').item.json.properties.dealname.value }}**.\n\n- **Importe Total de la Venta:** {{ $('Get many deals').item.json.properties.amount.value }} €\n- **Comisión Calculada (3%):** **{{ $('comisión agente').item.json.comision_agente }} €**\n\n¡Enhorabuena al equipo! 🚀\n\nEl registro ha sido añadido a la hoja de cálculo de comisiones. Administración, por favor, procedan con la gestión del pago.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "8ea8dc75-7f0a-4f68-95c4-9e9f569e989c",
+      "name": "Send a message",
+      "webhookId": "bd7263b4-4949-4a1e-80a5-3f57a8318f21",
+      "credentials": {
+        "discordBotApi": {
+          "id": "719EJMCVnzAi3oSU",
+          "name": "Discord Bot account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many deals": {
+      "main": [
+        [
+          {
+            "node": "comisión agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "comisión agente": {
+      "main": [
+        [
+          {
+            "node": "Update a deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a deal": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bf5a67e3-49c2-46b5-9ac6-0c2848ba98ac",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "69a43bc76095baa0af6d39369cae5d3b782a39d71e8b3fc15a0a1cb0efe6b84a"
+  },
+  "id": "7MHgtsymW4WBkRrC",
+  "tags": []
+}

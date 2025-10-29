@@ -1,0 +1,119 @@
+{
+  "name": "Gestor errores",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5042168d-44e6-4e2a-bad4-77fe0ef14553",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1431241404566339586",
+          "mode": "list",
+          "cachedResultName": "N8N",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1431241405363126389",
+          "mode": "list",
+          "cachedResultName": "general",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586/1431241405363126389"
+        },
+        "content": "=🚨 **¡FALLO EN UN WORKFLOW!** 🚨\n\n**Workflow:** {{ $json.execution.workflowName }}\n**Error:** {{ $json.error.message }}\n**Nodo con fallo:** {{ $json.execution.lastNodeExecuted }}\n\nRevisa los logs aquí: {{ $json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "1ae2adaf-d359-482b-b6a3-d7606a747062",
+      "name": "Send a message",
+      "webhookId": "c820c676-aa5e-48ea-9b77-86fb4967ffc8",
+      "credentials": {
+        "discordBotApi": {
+          "id": "719EJMCVnzAi3oSU",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "vladysn8n@gmail.com",
+        "subject": "ERROR EN EL FLUJO INMOBILIARIA",
+        "message": "=Hay que solucionar un error {{ $json.execution.lastNodeExecuted }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        144
+      ],
+      "id": "b7bc6e88-8484-43a4-a377-73a8e44fbd04",
+      "name": "Send a message1",
+      "webhookId": "6fbbf013-12da-4615-af5f-8f1bb4737aaf",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RQJgTIGByVCeZwh",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "workflow que avisa tanto a los de la inmobiliaria de que hay un error, que lo tengan en cuenta y notifica al desarrollador por correo para que lo solucione ",
+        "height": 144
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        96,
+        -160
+      ],
+      "id": "5038e927-cab3-450f-8f74-cd4c2152d96b",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c0153a3b-def9-4579-a240-376422494183",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "69a43bc76095baa0af6d39369cae5d3b782a39d71e8b3fc15a0a1cb0efe6b84a"
+  },
+  "id": "wLVO9RsZRJI7vOhB",
+  "tags": []
+}

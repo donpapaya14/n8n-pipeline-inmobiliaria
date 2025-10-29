@@ -1,0 +1,528 @@
+{
+  "name": "2.Agente Seguimiento",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -48,
+        -16
+      ],
+      "id": "5895a316-a2e9-4cf5-bf72-d737781a34a4",
+      "name": "Schedule Trigger",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "deal",
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "includeAssociations": true,
+          "properties": [
+            "dealname",
+            "dealstage",
+            "createdate"
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        -16
+      ],
+      "id": "0bd3db20-4dc1-4782-a3d7-1cacb81af287",
+      "name": "Get many deals",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "DdaaOsMWQV2JFaMs",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Trigger que comprueba todos los dias si ha cambiado el estado de lead",
+        "height": 128,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -160
+      ],
+      "id": "a4c48f04-0e48-4268-951e-97aad26528e7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "pedimos la lista completa de los posibles negocios que podemos tener\n",
+        "height": 128,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        112,
+        -160
+      ],
+      "id": "0e0b82ab-a70b-4963-98bb-36d6006fcb25",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f18940a2-8bb3-4b6a-acdb-ed0963bba276",
+              "leftValue": "={{ $json.properties.dealstage.value }}",
+              "rightValue": "closedwon",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            },
+            {
+              "id": "5b2d3f3f-8e20-47e6-b3f7-8ad05daa532a",
+              "leftValue": "={{ $json.properties.dealstage.value }}",
+              "rightValue": "closedlost",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        368,
+        -112
+      ],
+      "id": "a9a64ceb-678f-49f6-a6ae-ec1e8409e7c7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.properties.dealstage.value }}",
+                    "rightValue": "appointmentscheduled",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "07eb4e7e-2f14-480f-b627-61c2ec057583"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Cita agendada"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "074d38dd-511d-4dfd-a034-1c0b3d380ee4",
+                    "leftValue": "={{ $json.properties.dealstage.value }}",
+                    "rightValue": "qualifiedtobuy",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "cualificado para comprar"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        560,
+        -112
+      ],
+      "id": "c7948229-6dd4-4b8a-ae91-ab42a9cd82ee",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "content": "Comprobamos el estado de negocio para seguir clasificando.",
+        "height": 128,
+        "width": 368
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        288,
+        -240
+      ],
+      "id": "f905176b-0dfb-4898-8fec-ddeabf463591",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2e106087-27e1-4e74-bf18-bf92e13323e6",
+              "leftValue": "={{ luxon.DateTime.now().diff(luxon.DateTime.fromISO($json.properties.createdate.value), 'days').toObject().days }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -208
+      ],
+      "id": "f2b4919c-b283-4d19-8853-26cc9c79ac44",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.associations.contacts[0].email }}",
+        "subject": "=Recordatorio de su interés en {{ $json.properties.dealname.value }}",
+        "message": "=Hola {{ $json.associations.contacts[0].properties.firstname }},  Te escribo para hacer un seguimiento de nuestro último contacto sobre tu interés en la propiedad \"<strong>{{ $json.properties.dealname.value }}</strong>\".  Sé que el proceso de buscar un nuevo hogar está lleno de decisiones y que el día a día puede ser muy ajetreado. Por eso, solo quería asegurarme de que tienes todo lo que necesitas por nuestra parte.  ¿Hay alguna duda adicional que te haya surgido? ¿O quizás te gustaría que exploráramos juntos algunas otras opciones que se ajusten a lo que buscas?  Cualquier cosa, por pequeña que sea, no dudes en decírmelo respondiendo a este correo. Estoy aquí para ayudarte.  \nUn saludo.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1008,
+        -368
+      ],
+      "id": "5a9988c3-aaa3-43e2-9544-98ae2ee586ea",
+      "name": "Send a message",
+      "webhookId": "12e8eae8-f262-479d-9d54-c3800c6d06f7",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RQJgTIGByVCeZwh",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1431241404566339586",
+          "mode": "list",
+          "cachedResultName": "N8N",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1431241405363126389",
+          "mode": "list",
+          "cachedResultName": "general",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586/1431241405363126389"
+        },
+        "content": "=⚠️ **LEAD ESTANCADO** ⚠️\nEl negocio **{{ $json.properties.dealname.value }}** lleva más de 3 días en la etapa \"Cita Agendada\".\nPor favor, contactar con el cliente.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        -240
+      ],
+      "id": "44e64a5f-3943-4c91-8f9a-98cd956316ac",
+      "name": "Send a message1",
+      "webhookId": "68398599-8b08-49ea-af01-e4b86d082b18",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "discordBotApi": {
+          "id": "719EJMCVnzAi3oSU",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "flujo por si la inmobiliaria se ha olvidado de llamar al lead ,a los 3 dias de no hacer nada se envía al Lead un correo ,y recordatorio a Discord de la inmobiliaria"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        752,
+        -384
+      ],
+      "id": "b8ad4aa6-4db1-4ecd-9175-743d179eb84d",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.associations.contacts[0].email }}",
+        "subject": "=Novedades sobre tu búsqueda | {{ $json.properties.dealname.value }}",
+        "message": "=Hola de nuevo {{ $json.associations.contacts[0].properties.firstname }},\n\nTe escribo para retomar nuestra conversación sobre la propiedad \"<strong>{{ $json.properties.dealname.value }}</strong>\" y tu búsqueda activa de un nuevo hogar.\n\nDespués de nuestra última charla/visita, me quedé pensando en los siguientes pasos. A veces, tras ver una propiedad que encaja, surgen nuevas preguntas o es útil compararla con otras opciones para estar 100% seguros.\n\n¿Te gustaría que agendáramos una segunda visita para verla con otros ojos? ¿O quizás prefieres que preparemos una selección final de 2-3 propiedades similares para tomar la decisión definitiva?\n\nEstoy aquí para mover ficha y ayudarte a avanzar. Dime qué te viene mejor.\n\nUn saludo.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1024,
+        -80
+      ],
+      "id": "1ac7802f-87ed-4196-96ce-18bbc491c8f2",
+      "name": "Send a message2",
+      "webhookId": "12e8eae8-f262-479d-9d54-c3800c6d06f7",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RQJgTIGByVCeZwh",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1431241404566339586",
+          "mode": "list",
+          "cachedResultName": "N8N",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1431241405363126389",
+          "mode": "list",
+          "cachedResultName": "general",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586/1431241405363126389"
+        },
+        "content": "=📈 **LEAD CUALIFICADO ESTANCADO** 📈\n\nEl negocio **{{ $json.properties.dealname.value }}** lleva más de 7 días en la etapa \"Cualificado para Comprar\".\n\nEste lead ya está maduro. Es un momento crítico para no perder el impulso.\n\n**Acción recomendada:** Contactar para proponer el siguiente paso (segunda visita, preparación de oferta, ver alternativas finales).",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        48
+      ],
+      "id": "1730ab0d-cd8a-4f20-af3e-664fa9fe7f5a",
+      "name": "Send a message3",
+      "webhookId": "68398599-8b08-49ea-af01-e4b86d082b18",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "discordBotApi": {
+          "id": "719EJMCVnzAi3oSU",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2e106087-27e1-4e74-bf18-bf92e13323e6",
+              "leftValue": "={{ luxon.DateTime.now().diff(luxon.DateTime.fromISO($json.properties.createdate.value), 'days').toObject().days }}",
+              "rightValue": 7,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        -64
+      ],
+      "id": "772ad0ed-e525-4dd7-b729-b047e18645bf",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "content": "Flujo por si el estado \" de posible comprador \" se estánca, un aviso al cliente y a la inmobiliaria",
+        "height": 112
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        768,
+        48
+      ],
+      "id": "5cde70d8-beb0-433b-821a-f39e087b3423",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many deals": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "wLVO9RsZRJI7vOhB"
+  },
+  "versionId": "f5e85e9a-2a39-448b-9abf-c2e4516cc06f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "69a43bc76095baa0af6d39369cae5d3b782a39d71e8b3fc15a0a1cb0efe6b84a"
+  },
+  "id": "42kzr26xYOgBA1kp",
+  "tags": []
+}

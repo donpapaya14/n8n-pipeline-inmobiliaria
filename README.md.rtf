@@ -1,0 +1,32 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2865
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 # Proyecto de Automatizaci\'f3n para Inmobiliaria con n8n y HubSpot\
+\
+Este repositorio contiene una suite de workflows de n8n dise\'f1ados para automatizar el pipeline de captaci\'f3n, seguimiento y comisiones de una agencia inmobiliaria.\
+\
+## \uc0\u55357 \u56960  Workflows Incluidos\
+\
+Este proyecto se compone de los siguientes flujos de trabajo:\
+\
+1.  **01_recepcionista_leads.json:** Captura leads desde un formulario web (Tally.so), los crea en HubSpot (Contacto y Negocio), notifica al equipo por Discord y env\'eda una confirmaci\'f3n al cliente por Gmail.\
+\
+2.  **02_agente_seguimiento.json:** Se ejecuta diariamente para revisar todos los negocios activos. Realiza seguimientos autom\'e1ticos (email al cliente, alerta al agente) para aquellos leads que llevan demasiado tiempo en una misma etapa.\
+\
+3.  **03_agente_comisionista.json:** Se activa peri\'f3dicamente para detectar negocios marcados como "Ganados". Calcula la comisi\'f3n, la registra en un Google Sheet y notifica al equipo.\
+\
+4.  **04_gestor_errores.json:** Workflow centralizado que se activa si cualquiera de los otros flujos falla, enviando una alerta detallada al desarrollador para su revisi\'f3n.\
+\
+## \uc0\u55357 \u57056 \u65039  C\'f3mo Usarlo\
+\
+Para importar estos workflows en tu propia instancia de n8n:\
+1. Copia el contenido del archivo `.json` que desees.\
+2. En n8n, crea un nuevo workflow.\
+3. Ve al men\'fa (`...`) y selecciona "Import from Clipboard".\
+4. Pega el contenido y el workflow aparecer\'e1.\
+\
+**Nota:** Deber\'e1s configurar tus propias credenciales para HubSpot, Gmail, Discord y Google Sheets.}

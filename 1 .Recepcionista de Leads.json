@@ -1,0 +1,335 @@
+{
+  "name": "1 .Recepcionista de Leads",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Webhook que pide datos de un formulario de tally.so, que es el sustituto para pruebas de un trigger de facebook, o instagram, el que utilicemos para captar leads.",
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        64
+      ],
+      "id": "da3491fb-7b51-43a7-b9ee-cf52c1168729",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "Extraemos los datos que necesitamos del formulario de forma clara",
+        "height": 112,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        112
+      ],
+      "id": "bdbc2b52-f4ae-40d7-bee8-003a31bad91c",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e08ac69-7f54-4db4-a8b4-183f493b2171",
+              "name": "nombre_completo",
+              "value": "={{ $json.body.data.fields[0].value }}",
+              "type": "string"
+            },
+            {
+              "id": "4831c9e5-26a1-4e7a-be65-572d53b22859",
+              "name": "correo_electronico",
+              "value": "={{ $json.body.data.fields[1].value }}",
+              "type": "string"
+            },
+            {
+              "id": "5412f0be-44b4-4d43-b1bd-eeda05088cd7",
+              "name": "numero_telefono",
+              "value": "={{ $json.body.data.fields[2].value }}",
+              "type": "string"
+            },
+            {
+              "id": "c1589d20-9e56-4cee-84c8-9fcf3a5802fa",
+              "name": "interes_en",
+              "value": "={{ $json.body.data.fields[4].options.find(option => option.id === $json.body.data.fields[4].value[0]).text }}",
+              "type": "string"
+            },
+            {
+              "id": "73490a4b-f0d7-42ea-a433-b6022a89f7fa",
+              "name": "mensaje_cliente",
+              "value": "={{ $json.body.data.fields[3].value }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -320,
+        224
+      ],
+      "id": "863b06fa-6da8-4fd5-bc3a-9244c0bc06d2",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "Mensaje directo sin pasar por la IA, en el caso de fallos.",
+        "height": 80,
+        "width": 166
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        272,
+        144
+      ],
+      "id": "c8771c53-0c0d-4380-a13e-b70b2aa8aa97",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "927d45aa-daa0-4623-9e6c-eb3e82a8af90",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -544,
+        240
+      ],
+      "id": "eab82066-99c4-4261-98e0-8bc773148990",
+      "name": "Webhook",
+      "webhookId": "927d45aa-daa0-4623-9e6c-eb3e82a8af90"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.correo_electronico }}",
+        "subject": "=Confirmación de recibido su solicitud {{ $json.nombre_completo }}",
+        "message": "=<p>Hola {{ $json.nombre_completo }},</p>\n\n<p>¡Gracias por tu interés en Inmobiliaria Prototipo! Te confirmamos que hemos recibido tu solicitud correctamente.</p>\n\n<p>Un agente especializado en tu área de interés revisará tu petición y se pondrá en contacto contigo a la mayor brevedad posible para ayudarte a encontrar lo que buscas.</p>\n\n<p>Para tu referencia, estos son los datos que nos has facilitado:</p>\n<ul>\n    <li><strong>Interés principal:</strong> {{ $json.interes_en }}</li>\n    <li><strong>Mensaje:</strong> <em>{{ $json.mensaje_cliente }}</em></li>\n</ul>\n\n<p>Mientras tanto, te invitamos a explorar las propiedades destacadas en nuestra página web.</p>\n\n<p>¡Que tengas un excelente día!</p>\n<br>\n<p><strong>El equipo de Inmobiliaria Prototipo</strong><br>\nwww.inmobiliaria-prototipo.com</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        112,
+        480
+      ],
+      "id": "10aa1113-6694-4e09-b2bd-3132b4c6bdcf",
+      "name": "Send a message",
+      "webhookId": "67b3641c-7411-47d3-8801-2d85a4c4f3c9",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "3RQJgTIGByVCeZwh",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Correo de confrmarion de que el formulario ha sido recibido con éxito por la inmobiliria",
+        "height": 128,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        112,
+        352
+      ],
+      "id": "e331473c-2006-4b74-817a-eaf963d9dec2",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "email": "={{ $json.correo_electronico }}",
+        "additionalFields": {
+          "firstName": "={{ $json.nombre_completo }}",
+          "phoneNumber": "={{ $json.numero_telefono }}"
+        },
+        "options": {
+          "resolveData": false
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        -128,
+        32
+      ],
+      "id": "dcc3d250-9982-44a4-866b-15ac6c737ac7",
+      "name": "Create or update a contact",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "DdaaOsMWQV2JFaMs",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "deal",
+        "stage": "appointmentscheduled",
+        "additionalFields": {
+          "associatedVids": "={{ $('Create or update a contact').item.json.vid }}",
+          "dealName": "=Oportunidad para {{ $('Edit Fields').item.json.nombre_completo }}"
+        }
+      },
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        48
+      ],
+      "id": "6adee8a7-98a1-4fa2-9fd5-d738a47dbe11",
+      "name": "Create a deal",
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "DdaaOsMWQV2JFaMs",
+          "name": "HubSpot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1431241404566339586",
+          "mode": "list",
+          "cachedResultName": "N8N",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1431241405363126389",
+          "mode": "list",
+          "cachedResultName": "general",
+          "cachedResultUrl": "https://discord.com/channels/1431241404566339586/1431241405363126389"
+        },
+        "content": "=🔥 **¡NUEVO LEAD ENTRANTE!** 🔥\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\n**Datos del Contacto:**\n• **Nombre:** {{ $json.nombre_completo }}\n• **Email:** `{{ $json.correo_electronico }}`\n• **Teléfono:** `{{ $json.numero_telefono }}`\n• **Interés:** {{ $json.interes_en }}\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\n> **Mensaje Original:**\n> {{ $json.mensaje_cliente }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        144,
+        224
+      ],
+      "id": "5effe457-0f90-43d3-96fc-3001370fe862",
+      "name": "Send a message1",
+      "webhookId": "a0cebd24-ecf4-4450-9e50-60946ad0b7cb",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "discordBotApi": {
+          "id": "719EJMCVnzAi3oSU",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "creamos y guardamos los contactos entrantes por los formularios",
+        "height": 112,
+        "width": 160
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        -96
+      ],
+      "id": "ca68558d-768b-439a-bce9-ee200ccac308",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "convertimos los contactos en negocios para que los de la inmobiliaria puedan tratar con sus datos ,actualizar, etc.",
+        "width": 160
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -128
+      ],
+      "id": "b2e41c11-c124-4006-abaf-660729ce5439",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create or update a contact",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Create or update a contact": {
+      "main": [
+        [
+          {
+            "node": "Create a deal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0931dbf3-89d3-4ac4-af5d-17b42537d92b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "69a43bc76095baa0af6d39369cae5d3b782a39d71e8b3fc15a0a1cb0efe6b84a"
+  },
+  "id": "iyDYHmIEoWKQy2Y0",
+  "tags": []
+}
